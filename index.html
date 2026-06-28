@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>每日五行基金报告</title>
+  <style>
+    :root {
+      --ink: #1f2933;
+      --muted: #697386;
+      --line: #dde3ea;
+      --paper: #fbfaf7;
+      --panel: #ffffff;
+      --fire: #b9402f;
+      --wood: #1f7a4d;
+      --earth: #a06a2b;
+      --water: #2f5f9e;
+      --metal: #6a7280;
+      --good: #0f766e;
+      --bad: #b42318;
+      --shadow: 0 18px 50px rgba(31, 41, 51, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(31, 122, 77, .05), transparent 35%),
+        linear-gradient(180deg, #f4efe5 0, var(--paper) 360px);
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+      line-height: 1.6;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 22px;
+      align-items: stretch;
+      margin-bottom: 22px;
+    }
+
+    .hero, .input-panel, .section {
+      background: rgba(255, 255, 255, .88);
+      border: 1px solid rgba(221, 227, 234, .9);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 28px;
+      border-radius: 8px;
+      min-height: 236px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--earth);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 58px);
+      line-height: 1.05;
+      letter-spacing: 0;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 16px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .input-panel {
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 156px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      color: var(--ink);
+      background: #fffdf8;
+      font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      padding: 0 14px;
+      background: var(--ink);
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      background: white;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .status {
+      margin-top: 10px;
+      min-height: 22px;
+      color: var(--bad);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .section {
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .kpi {
+      border-left: 4px solid var(--earth);
+      background: #fffaf1;
+      padding: 10px 12px;
+      border-radius: 6px;
+      min-height: 78px;
+    }
+
+    .label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .value {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f3f6f8;
+      border: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .chip.good { color: var(--good); background: #edf9f6; border-color: #b9e3db; }
+    .chip.bad { color: var(--bad); background: #fff1ee; border-color: #ffd1c7; }
+
+    .digits {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(42px, 1fr));
+      gap: 8px;
+    }
+
+    .digit {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 6px;
+      text-align: center;
+      background: white;
+    }
+
+    .digit b {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .digit small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .score-pos { border-color: #9fd8bf; background: #f0fbf5; }
+    .score-neg { border-color: #f5b8ad; background: #fff3ef; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #354052;
+      background: #f4f0e8;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .action {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fffdf8;
+    }
+
+    .action b {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--earth);
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .snippet {
+      max-height: 260px;
+      overflow: auto;
+      margin: 10px 0 0;
+      color: #354052;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 12px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+    }
+
+    @media (max-width: 880px) {
+      header, .actions, .kpis { grid-template-columns: 1fr; }
+      .span-4, .span-6, .span-8, .span-12 { grid-column: span 12; }
+      .digits { grid-template-columns: repeat(5, 1fr); }
+      h1 { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">每日 JSON 可视化</p>
+          <h1>五行基金行动报告</h1>
+          <p class="subtitle">把每天发来的乱排版 JSON 转成摘要、榜单和行动清单。仅做个人筛选和复盘参考，不替代投资判断。</p>
+        </div>
+      </section>
+
+      <section class="input-panel">
+        <label class="label" for="jsonInput">粘贴每日 JSON</label>
+        <textarea id="jsonInput" spellcheck="false" placeholder="把每天收到的完整 JSON 粘贴到这里"></textarea>
+        <div class="controls">
+          <button id="renderBtn" type="button">生成报告</button>
+          <button class="secondary" id="loadSampleBtn" type="button">载入样例</button>
+          <button class="secondary" id="clearBtn" type="button">清空</button>
+        </div>
+        <div class="status" id="status"></div>
+      </section>
+    </header>
+
+    <main id="report"></main>
+  </div>
+
+  <script id="sampleData" type="application/json">
+{
+  "date": "2026-06-03",
+  "weekday": "三",
+  "year_gz": "丙午",
+  "day_gz": "戊申",
+  "day_gan": "戊",
+  "day_zhi": "申",
+  "day_gan_wx": "土",
+  "day_zhi_wx": "金",
+  "day_shen": "劫财",
+  "next_day_gz": "己酉",
+  "lunar_month": 4,
+  "lunar_day": 18,
+  "interactions": [{"type": "六害", "pillar": "日", "detail": "日支申害日支卯"}],
+  "good_wx": ["土"],
+  "bad_wx": "水",
+  "good_sectors": ["基建/地产", "PCB/电子材料", "消费/家电"],
+  "bad_sectors": ["航运/物流", "传媒/旅游"],
+  "digit_table": [
+    {"digit":"0","wx":"土","score":1},{"digit":"1","wx":"水","score":-2},
+    {"digit":"2","wx":"火","score":3},{"digit":"3","wx":"木","score":2},
+    {"digit":"4","wx":"金","score":-1},{"digit":"5","wx":"土","score":1},
+    {"digit":"6","wx":"水","score":-2},{"digit":"7","wx":"火","score":3},
+    {"digit":"8","wx":"木","score":2},{"digit":"9","wx":"金","score":-1}
+  ],
+  "top_funds": [
+    {"code":"026712","name":"大成上证科创板50成份指数A","combined":8,"he_score":6,"life_bagua":"离火","life_score":3,"fire":3,"water":2},
+    {"code":"027175","name":"广发悦泰多元稳健三个月持有期混合型基金中基金（ETF-FOF","combined":7,"he_score":9,"life_bagua":"巽木","life_score":2,"fire":3,"water":1},
+    {"code":"023222","name":"鹏华恒生中国央企ETF发起式联接A","combined":7,"he_score":15,"life_bagua":"坤土","life_score":1,"fire":4,"water":0}
+  ],
+  "bottom_funds": [
+    {"code":"016957","name":"招商安颐稳健债券型证券投资基金","combined":-4,"he_score":0,"life_bagua":"坎水","life_score":-2,"fire":1,"water":2},
+    {"code":"110026","name":"易方达创业板交易型开放式指数证券投资基金联接基金","combined":-5,"he_score":-1,"life_bagua":"坎水","life_score":-2,"fire":1,"water":3}
+  ],
+  "kevin_lucky": ["4839", "3121", "2523"],
+  "stock_count": 0,
+  "fund_count": 49,
+  "kb_snippets": {
+    "客户": "# 客户分层维护框架\n\n核心区客户每一次联系都要让对方觉得 Kevin 懂我。可以把流月提醒、生日祝福、风险预警和产品配置结合起来。",
+    "穿衣": "# 每日穿衣五行配色指南\n\n红绿黄随便穿，黑白金银要收敛。"
+  }
+}
+  </script>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const input = $("jsonInput");
+    const statusEl = $("status");
+    const report = $("report");
+
+    function esc(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function listChips(items, kind = "") {
+      const arr = Array.isArray(items) ? items : items ? [items] : [];
+      if (!arr.length) return '<div class="empty">暂无</div>';
+      return `<div class="chips">${arr.map((x) => `<span class="chip ${kind}">${esc(x)}</span>`).join("")}</div>`;
+    }
+
+    function fundRows(items, limit = 8) {
+      const arr = Array.isArray(items) ? items.slice(0, limit) : [];
+      if (!arr.length) return '<div class="empty">暂无基金数据</div>';
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th>代码</th><th>基金</th><th>综合</th><th>合</th><th>命卦</th><th>火/水</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${arr.map((f) => `
+              <tr>
+                <td class="code">${esc(f.code)}</td>
+                <td>${esc(f.name)}</td>
+                <td><b>${esc(f.combined)}</b></td>
+                <td>${esc(f.he_score)}</td>
+                <td>${esc(f.life_bagua || f.life_luck || "")}</td>
+                <td>${esc(f.fire ?? "-")} / ${esc(f.water ?? "-")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function digitGrid(items) {
+      const arr = Array.isArray(items) ? items : [];
+      if (!arr.length) return '<div class="empty">暂无数字评分</div>';
+      return `
+        <div class="digits">
+          ${arr.map((d) => {
+            const score = Number(d.score || 0);
+            const cls = score > 0 ? "score-pos" : score < 0 ? "score-neg" : "";
+            return `<div class="digit ${cls}"><b>${esc(d.digit)}</b><small>${esc(d.wx)} ${score > 0 ? "+" : ""}${esc(score)}</small></div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function snippets(data) {
+      const obj = data && typeof data === "object" ? data : {};
+      const keys = Object.keys(obj);
+      if (!keys.length) return '<div class="empty">暂无知识片段</div>';
+      return keys.map((key) => `
+        <details>
+          <summary>${esc(key)}</summary>
+          <div class="snippet">${esc(obj[key])}</div>
+        </details>
+      `).join("");
+    }
+
+    function actionsFor(data) {
+      const goodWx = Array.isArray(data.good_wx) ? data.good_wx.join("、") : (data.good_wx || "未标明");
+      const badWx = data.bad_wx || "未标明";
+      const topFund = Array.isArray(data.top_funds) && data.top_funds[0] ? `${data.top_funds[0].code} ${data.top_funds[0].name}` : "先看候选池，不直接决策";
+      return `
+        <div class="actions">
+          <div class="action"><b>上午</b>优先处理客户、成交、复盘和现金相关事项。</div>
+          <div class="action"><b>筛选</b>今日宜 ${esc(goodWx)}，忌 ${esc(badWx)}；基金先看 ${esc(topFund)}。</div>
+          <div class="action"><b>客户</b>用行业宜忌和风险提醒做轻触达，不承诺收益。</div>
+        </div>
+      `;
+    }
+
+    function render(data) {
+      const interactionText = Array.isArray(data.interactions) && data.interactions.length
+        ? data.interactions.map((x) => `${x.type || ""}${x.detail ? "：" + x.detail : ""}`).join("；")
+        : "无明显冲合害提示";
+
+      report.innerHTML = `
+        <section class="section">
+          <div class="kpis">
+            <div class="kpi"><span class="label">日期</span><span class="value">${esc(data.date)} 周${esc(data.weekday || "")}</span></div>
+            <div class="kpi"><span class="label">日柱</span><span class="value">${esc(data.day_gz || "-")}</span></div>
+            <div class="kpi"><span class="label">用神提示</span><span class="value">${esc(Array.isArray(data.good_wx) ? data.good_wx.join("、") : data.good_wx || "-")}</span></div>
+            <div class="kpi"><span class="label">基金数量</span><span class="value">${esc(data.fund_count ?? "-")}</span></div>
+          </div>
+        </section>
+
+        <div class="grid">
+          <section class="section span-6">
+            <h2>五行与冲合</h2>
+            ${listChips([`年柱 ${data.year_gz || "-"}`, `日干 ${data.day_gan || "-"}(${data.day_gan_wx || "-"})`, `日支 ${data.day_zhi || "-"}(${data.day_zhi_wx || "-"})`, `十神 ${data.day_shen || "-"}`])}
+            <p>${esc(interactionText)}</p>
+          </section>
+
+          <section class="section span-6">
+            <h2>行业宜忌</h2>
+            <p><span class="label">宜</span>${listChips(data.good_sectors, "good")}</p>
+            <p><span class="label">忌</span>${listChips(data.bad_sectors, "bad")}</p>
+          </section>
+
+          <section class="section span-8">
+            <h2>数字评分</h2>
+            ${digitGrid(data.digit_table)}
+          </section>
+
+          <section class="section span-4">
+            <h2>幸运数字</h2>
+            ${listChips(data.kevin_lucky, "good")}
+          </section>
+
+          <section class="section span-12">
+            <h2>今日行动</h2>
+            ${actionsFor(data)}
+          </section>
+
+          <section class="section span-6">
+            <h2>优先观察基金</h2>
+            ${fundRows(data.top_funds, 10)}
+          </section>
+
+          <section class="section span-6">
+            <h2>暂缓/避雷基金</h2>
+            ${fundRows(data.bottom_funds, 10)}
+          </section>
+
+          <section class="section span-12">
+            <h2>知识片段</h2>
+            ${snippets(data.kb_snippets)}
+          </section>
+        </div>
+      `;
+    }
+
+    function parseAndRender() {
+      statusEl.textContent = "";
+      try {
+        const raw = input.value.trim();
+        if (!raw) throw new Error("请先粘贴 JSON。");
+        render(JSON.parse(raw));
+      } catch (err) {
+        statusEl.textContent = `解析失败：${err.message}`;
+      }
+    }
+
+    $("renderBtn").addEventListener("click", parseAndRender);
+    $("loadSampleBtn").addEventListener("click", () => {
+      input.value = $("sampleData").textContent.trim();
+      parseAndRender();
+    });
+    $("clearBtn").addEventListener("click", () => {
+      input.value = "";
+      report.innerHTML = "";
+      statusEl.textContent = "";
+    });
+
+    input.value = $("sampleData").textContent.trim();
+    parseAndRender();
+  </script>
+</body>
+</html>
